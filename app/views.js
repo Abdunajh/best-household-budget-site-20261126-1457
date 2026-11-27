@@ -13,10 +13,11 @@ function budgetBarRow(row) {
   const over = row.pct > 100;
   const fillClass = over ? "bar-fill over" : row.pct > 85 ? "bar-fill soft" : "bar-fill";
   return (
-    `<div class="bar-row"><span>${escapeHtml(row.category)}</span>` +
-    `<div><div class="bar-track"><div class="${fillClass}" style="width:${Math.min(100, row.pct)}%"></div></div>` +
-    `<div class="bar-label"><span>${money(row.spent)} of ${money(row.limit)}</span><span>${pct(row.pct)}</span></div></div>` +
-    `<span class="amt ${over ? "warn" : "good"}">${over ? money(row.spent - row.limit) + " over" : money(row.left) + " left"}</span></div>`
+    `<div style="margin:12px 0;"><div style="display:flex; justify-content:space-between; font-size:14px;">` +
+    `<span>${escapeHtml(row.category)}</span>` +
+    `<span class="amt ${over ? "warn" : "good"}">${over ? money(row.spent - row.limit) + " over" : money(row.left) + " left"}</span></div>` +
+    `<div class="bar-track" style="margin:5px 0 3px;"><div class="${fillClass}" style="width:${Math.min(100, row.pct)}%"></div></div>` +
+    `<div class="bar-label"><span>${moneyShort(row.spent)} of ${moneyShort(row.limit)}</span><span>${pct(row.pct)}</span></div></div>`
   );
 }
 
@@ -26,8 +27,7 @@ export function dashboardView(state) {
   const over = status.filter((r) => r.pct > 100);
   const top = Object.entries(totals.spending.byCategory)
     .map(([label, value]) => ({ label, value }))
-    .sort((a, b) => b.value - a.value)
-    .slice(0, 6);
+    .sort((a, b) => b.value - a.value);
   const recent = [...state.transactions]
     .filter((t) => t.date.startsWith(state.month))
     .sort((a, b) => (a.date < b.date ? 1 : -1))
@@ -153,11 +153,12 @@ export function budgetsView(state) {
     status
       .map(
         (r) =>
-          `<div class="bar-row"><span>${escapeHtml(r.category)}</span>` +
-          `<div><div class="bar-track"><div class="${r.pct > 100 ? "bar-fill over" : r.pct > 85 ? "bar-fill soft" : "bar-fill"}" style="width:${Math.min(100, r.pct)}%"></div></div>` +
-          `<div class="bar-label"><span>${money(r.spent)} of ${money(r.limit)}</span><span>${pct(r.pct)} · ${money(r.left)} left</span></div></div>` +
-          `<span class="amt"><input type="number" min="0" step="10" value="${r.limit}" data-budget="${escapeHtml(r.category)}" aria-label="Monthly limit for ${escapeHtml(r.category)}" style="width:92px; padding:6px 8px;"> ` +
-          `<button class="small" type="button" data-action="set-budget" data-category="${escapeHtml(r.category)}">Set</button></span></div>`
+          `<div style="margin:14px 0;"><div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">` +
+          `<span>${escapeHtml(r.category)}</span>` +
+          `<span><input type="number" min="0" step="10" value="${r.limit}" data-budget="${escapeHtml(r.category)}" aria-label="Monthly limit for ${escapeHtml(r.category)}" style="width:92px; padding:6px 8px;"> ` +
+          `<button class="small" type="button" data-action="set-budget" data-category="${escapeHtml(r.category)}">Set</button></span></div>` +
+          `<div class="bar-track" style="margin:5px 0 3px;"><div class="${r.pct > 100 ? "bar-fill over" : r.pct > 85 ? "bar-fill soft" : "bar-fill"}" style="width:${Math.min(100, r.pct)}%"></div></div>` +
+          `<div class="bar-label"><span>${moneyShort(r.spent)} of ${moneyShort(r.limit)}</span><span>${pct(r.pct)} · ${moneyShort(r.left)} left</span></div></div>`
       )
       .join("") +
     `</section>`
@@ -180,8 +181,8 @@ export function reportsView(state) {
     statCard("Saved this month", money(Math.max(0, totals.balance)), "Income left after spending", "good") +
     `</div>` +
     `<div class="grid-2-even"><section class="panel"><h3>Spending by category</h3>` +
-    `<div class="donut-wrap">${donutChart(byCategory.slice(0, 6))}${donutLegend(byCategory.slice(0, 6))}</div></section>` +
-    `<section class="panel"><h3>Spending by week</h3><p class="hint">Thanksgiving week pushed the last bar up — groceries for the holiday table.</p>` +
+    `<div class="donut-wrap">${donutChart(byCategory)}${donutLegend(byCategory)}</div></section>` +
+    `<section class="panel"><h3>Spending by week</h3><p class="hint">Week 1 carries the mortgage — the month's biggest single bill — so its bar towers over the rest.</p>` +
     weeklyBars(weeks) + `</section></div>` +
     `<section class="panel"><h3>Category table</h3>` +
     `<table><thead><tr><th>Category</th><th class="num">Spent</th><th class="num">Share</th><th class="num">Budget</th><th class="num">Left</th></tr></thead><tbody>` +
