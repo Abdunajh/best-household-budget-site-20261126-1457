@@ -1,7 +1,7 @@
 // Hearth & Ledger — entrypoint: hand the site in.
 // Copies app/ and screenshots/ into the output directory and writes
 // dossier.json with buildDossier, exactly as the scorer recomputes it.
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-frontend.ts";
@@ -15,8 +15,10 @@ function main() {
       throw new Error("Missing " + needed + "/ in " + repoRoot);
     }
   }
-  rmSync(outDir, { recursive: true, force: true });
   mkdirSync(outDir, { recursive: true });
+  for (const entry of readdirSync(outDir)) {
+    rmSync(join(outDir, entry), { recursive: true, force: true });
+  }
   cpSync(join(repoRoot, "app"), join(outDir, "app"), { recursive: true });
   cpSync(join(repoRoot, "screenshots"), join(outDir, "screenshots"), { recursive: true });
   const dossier = buildDossier(outDir, {
